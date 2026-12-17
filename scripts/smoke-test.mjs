@@ -61,3 +61,24 @@ const checks=[
   ['Aptos stack', css.includes('Aptos')]
 ];
 for(const [name,ok] of checks){ if(!ok) throw new Error(`Smoke test failed: ${name}`); console.log(`✓ ${name}`); }
+
+// Neuralese module: exercise the real deterministic lab logic, not just text presence.
+const { neuraleseConcept, neuraleseLesson, neuraleseQuestions, scenarios, simulateHandoff, encodeToy, decodeToy } = await import('../src/neuralese.js');
+const { concepts, conceptById, learningPaths, projects } = await import('../src/data.js');
+const assert = (ok,label) => { if(!ok) throw new Error('Neuralese: '+label); console.log('✓ Neuralese: '+label); };
+assert(conceptById.neuralese.title===neuraleseConcept.title && concepts.filter(c=>c.id==='neuralese').length===1, 'concept registered');
+assert(learningPaths.find(p=>p.id==='researcher').modules.includes('neuralese') && projects.find(p=>p.id==='latent-handoff-experiment').concepts.every(id=>conceptById[id]), 'path and project integration');
+assert(['multi-agent-system','manager-vs-handoff','a2a-tasks-messages-artifacts','mcp','agent-evaluation'].every(id=>conceptById[id]), 'related concepts exist');
+assert(Object.values(scenarios).every(s=>JSON.stringify(decodeToy(encodeToy(s.fields)))===JSON.stringify(s.fields)), 'toy vector encoding round-trip');
+const textRun=simulateHandoff({mode:'text'}), latentRun=simulateHandoff({mode:'latent'});
+assert(textRun.success && latentRun.success && textRun.calls===latentRun.calls && latentRun.trace.some(e=>e.vector) && textRun.trace.every(e=>!e.vector),'same task, distinct payloads');
+const blocked=simulateHandoff({mode:'latent',compatible:false,fallback:false});
+assert(!blocked.success && blocked.calls===0 && blocked.transport==='Blocked','incompatible receiver fails closed');
+const recovered=simulateHandoff({mode:'latent',compatible:false,fallback:true});
+assert(recovered.success && recovered.transport==='Structured text fallback','validated fallback');
+assert(['text','latent'].every(mode=>!simulateHandoff({scenario:'booking',mode}).success && simulateHandoff({scenario:'booking',mode}).calls===0 && simulateHandoff({scenario:'booking',mode,approved:true}).success),'approval gate in both modes');
+assert(!simulateHandoff({scenario:'booking',mode:'latent',compatible:false,fallback:true}).success,'fallback preserves approval requirement');
+assert(neuraleseQuestions.length===6 && neuraleseQuestions.every(q=>q.options[q.answer] && q.why),'assessment answers and feedback');
+const moduleMarkup=neuraleseLesson();
+assert(moduleMarkup.includes('https://youtu.be/ngugiD9nClQ') && moduleMarkup.includes('data-neuralese-lab') && moduleMarkup.includes('data-neuralese-quiz') && moduleMarkup.includes('not a claim'),'lesson, video and interactive mount points');
+assert(app.includes('neuraleseLesson()') && app.includes('bindNeuralese()') && index.includes('neuralese.css'),'app and style integration');

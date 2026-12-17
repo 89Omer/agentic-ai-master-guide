@@ -1,4 +1,5 @@
 import { categories, concepts, conceptById, learningPaths, projects, quizzes, quickPrompts, coreRibbon } from './data.js';
+import { neuraleseLesson, bindNeuralese } from './neuralese.js';
 import { builderPage, bindBuilder } from './builder.js';
 import { TEMPLATES, templateForConcept } from './builder-templates.js';
 
@@ -156,6 +157,7 @@ function homePage() {
       </div>
     </section>
 
+    <section class="page-width neuralese-feature"><div><span class="eyebrow">ADVANCED MODULE</span><h2>Neuralese &amp; Latent Agent Communication</h2><p>Explore how agents might exchange internal representations, delegate tasks and recover safely when communication fails.</p></div><button class="primary-button" data-concept="neuralese">Explore the module →</button></section>
     <section class="living-paths">
       <div class="living-section-head">
         <div><span>Different starting points. One connected map.</span><h2>Choose your learning path.</h2></div>
@@ -233,7 +235,7 @@ function conceptPage(id) {
   if (!c) return notFound();
   addRecent(id);
   const cat = categoryFor(c.category);
-  const related = getRelated(c, 5);
+  const related = id === 'neuralese' ? ['multi-agent-system','manager-vs-handoff','a2a-tasks-messages-artifacts','mcp','agent-evaluation'].map(key=>conceptById[key]) : getRelated(c, 5);
   const complete = state.completed.has(id);
   const bookmark = state.bookmarks.has(id);
   return shell(html`
@@ -241,7 +243,7 @@ function conceptPage(id) {
       <button class="back-link" data-nav="concepts">← All concepts</button>
       <div class="lesson-heading-grid">
         <div>
-          <div class="lesson-meta"><span class="tone-${cat.accent}">${cat.title}</span><span>${titleCase(c.level)}</span><span>~5 min</span></div>
+          <div class="lesson-meta"><span class="tone-${cat.accent}">${cat.title}</span><span>${titleCase(c.level)}</span><span>${id==='neuralese'?'~25 min':'~5 min'}</span></div>
           <h1>${c.title}</h1>
           <p>${c.short}</p>
           <div class="lesson-actions"><button class="primary-button" data-toggle-complete="${id}">${complete ? 'Completed ✓' : 'Mark as learned'}</button><button class="secondary-button" data-toggle-bookmark="${id}">${bookmark ? 'Bookmarked' : 'Bookmark'}</button><button class="secondary-button" data-ask-about="${id}">Ask the guide</button></div>
@@ -251,12 +253,14 @@ function conceptPage(id) {
     </section>
     <section class="page-width lesson-layout">
       <article class="lesson-content">
+        ${id==='neuralese' ? neuraleseLesson() : html`
         <section class="lesson-section"><span class="section-number">01</span><div><h2>Why it matters</h2><p>${c.why}</p></div></section>
         <section class="lesson-section"><span class="section-number">02</span><div><h2>How it works</h2><ol>${c.how.map(step => `<li>${step}</li>`).join('')}</ol></div></section>
         <section class="lesson-section visual-section"><span class="section-number">03</span><div><h2>See it</h2>${diagramFor(c)}</div></section>
         <section class="lesson-section"><span class="section-number">04</span><div><h2>Example</h2><div class="example-box"><strong>Example</strong><p>${c.example}</p></div></div></section>
         <section class="lesson-section"><span class="section-number">05</span><div><h2>How it fails</h2><div class="warning-box"><strong>Common mistake</strong><p>${c.mistake}</p></div></div></section>
         <section class="lesson-section"><span class="section-number">06</span><div><h2>Try it</h2><div class="practice-box"><p>${c.practice}</p><button class="primary-button" data-nav="build/${templateForConcept(c)}">Build it in the Workflow Builder →</button></div></div></section>
+        `}
       </article>
       <aside class="lesson-side">
         <div class="side-block"><span class="eyebrow">WHEN TO USE IT</span><p>${c.when}</p></div>
@@ -387,6 +391,7 @@ function render(){
   else app.innerHTML=homePage();
   bindEvents();
   if(r.page==='build') bindBuilder(render);
+  if(r.page==='concept'&&r.id==='neuralese') bindNeuralese();
 }
 
 function bindEvents(){

@@ -7,6 +7,7 @@ import {
   quickPrompts,
   coreRibbon
 } from './data-base.js';
+import { neuraleseConcept } from './neuralese.js';
 import { productionConceptRows, agentEngineeringCategory, agentEngineeringRows } from './production-concepts.js';
 
 const expandedBaseCategories = baseCategories.map(category => category.id === 'tools'
@@ -97,13 +98,13 @@ const engineeringConcepts = agentEngineeringRows.map((row, index) =>
   createExpandedConcept(row, 'agent-engineering', index)
 );
 
-export const concepts = [...baseConcepts, ...appendedConcepts, ...engineeringConcepts];
+export const concepts = [...baseConcepts, ...appendedConcepts, ...engineeringConcepts, {...neuraleseConcept, order: engineeringConcepts.length}];
 export const conceptById = Object.fromEntries(concepts.map(concept => [concept.id, concept]));
 
 const pathAdditions = {
   beginner: ['prompt-engineering','sessions','session-vs-context'],
   developer: ['tool-design','tool-approval','agent-runtime','streaming-agents','input-guardrails','output-guardrails','tool-guardrails','context-compaction'],
-  researcher: ['just-in-time-context','progressive-disclosure','agent-skills','harness-engineering','long-running-agent','durable-execution','agent-as-tool','manager-vs-handoff','a2a-agent-card','ag-ui','offline-vs-online-evaluation','adversarial-evaluation','agent-drift']
+  researcher: ['just-in-time-context','progressive-disclosure','agent-skills','harness-engineering','long-running-agent','durable-execution','agent-as-tool','manager-vs-handoff','a2a-agent-card','ag-ui','offline-vs-online-evaluation','adversarial-evaluation','agent-drift','neuralese']
 };
 
 export const learningPaths = baseLearningPaths.map(path => ({
@@ -114,6 +115,14 @@ export const learningPaths = baseLearningPaths.map(path => ({
 
 export const projects = [
   ...baseProjects,
+  {
+    id: 'latent-handoff-experiment',
+    title: 'Compare Text and Latent Agent Handoffs',
+    level: 'Advanced',
+    summary: 'Design a controlled comparison of agent communication, compatibility, governance and task success.',
+    concepts: ['neuralese','multi-agent-system','manager-vs-handoff','agent-evaluation'],
+    steps: ['Run both communication modes in the Neuralese lab.', 'Simulate a model-version mismatch with and without fallback.', 'Test human approval on a consequential task.', 'Design a matched experiment using real models and report quality, latency, compute and payload size.']
+  },
   {
     id: 'long-running-agent',
     title: 'Engineer a Long-Running Agent',
