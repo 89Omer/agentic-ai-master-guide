@@ -1,11 +1,13 @@
+import { gameMarkup, bindSignalGame } from './neuralese-game.js';
+
 export const neuraleseConcept = {
   id: 'neuralese',
   category: 'agent-engineering',
   level: 'advanced',
   title: 'Neuralese & Latent Agent-to-Agent Communication',
-  short: 'Explore how agents can exchange internal numerical representations instead of generating intermediate language, and how task delegation still needs explicit controls.',
+  short: 'Can two AI agents share information without talking in words? Play four missions to find out, then explore the research and engineering behind it.',
   keywords: ['neuralese','neaurlese','latent reasoning','latent communication','agent-to-agent','agent to agent tasks','hidden states','continuous thought','KV cache','Coconut','LatentMAS','Cache-to-Cache','Interlat'],
-  analogy: 'Imagine two specialists sharing the same working model of a problem rather than rewriting every intermediate idea into a memo. They still need an agreed interface and an accountable task owner.',
+  analogy: 'Imagine two robots. One can say “Deliver the parcel to the library”, or send a numerical signal the other robot understands. The idea is to share information without first turning it into words.',
   why: 'A language model already computes numerical activations. Decoding them to text then encoding that text again can discard useful information and add generation work. Researchers ask whether compatible agents can bypass some of that process.',
   how: ['A planner receives a goal and its constraints.', 'Run the sender model and capture the chosen internal representations.', 'Check compatibility and transform the representation if required.', 'Condition the receiving model on the representation and the explicit task envelope.', 'Validate the returned evidence and actions outside the model.'],
   example: 'A research planner delegates retrieval to a specialist, passes task context to a critic and asks a writer to produce a readable report. The orchestration layer retains the task ID, evidence, budget, permissions and status.',
@@ -88,7 +90,10 @@ const link=(url,text)=>'<a href="'+url+'" target="_blank" rel="noopener noreferr
 const cells=arr=>arr.map(x=>'<span>'+x+'</span>').join('');
 export function neuraleseLesson() {
   return '<div class="neuralese-module">'+
-  section('Start with the video',
+  section('Learn by playing: Agent Signal Challenge',
+    '<div class="example-box"><strong>Neuralese in one minute</strong><p>Imagine two robots delivering a parcel. One can send the other an English sentence, or share a numerical signal that the receiver understands. Real AI already represents information as numbers internally. Researchers are exploring whether agents can pass some of those representations directly instead of writing every intermediate message. Try the game first; the technical explanation comes afterwards.</p></div><p>Play as the planning agent. Complete four missions by selecting messages, translating incompatible signals and protecting task permissions. You will receive feedback after every attempt.</p>'+gameMarkup()+
+    '<details class="signal-pedagogy"><summary>For educators: how the game supports learning</summary><p>Clear goals, progressive challenge, immediate corrective feedback, retries, mastery-based experience points and a final free-play sandbox make the underlying decisions visible. The missions are game-based learning; the XP and achievement are motivational mechanics, not assessment of real model performance. See <a href="https://doi.org/10.1007/s10648-019-09498-w" target="_blank" rel="noopener noreferrer">Sailer and Homner (2020), The Gamification of Learning: a Meta-analysis</a>.</p></details>')+
+  section('Continue with the video',
     '<div class="neuralese-video"><div><span class="eyebrow">VIDEO BY OMER RAZA</span><h3>Researchers are teaching AI to stop thinking in words</h3><p>Watch the introduction, then distinguish latent reasoning from agent-to-agent communication.</p>'+link('https://youtu.be/ngugiD9nClQ','Watch on YouTube →')+'</div><a class="neuralese-play" href="https://youtu.be/ngugiD9nClQ" target="_blank" rel="noopener noreferrer" aria-label="Watch the introductory video">▶</a></div><p class="neuralese-note">The video opens on YouTube; no third-party video is loaded until you choose to watch.</p>'+
     '<div class="example-box"><strong>Learning objectives</strong><ul><li>Distinguish tokens, hidden states, latent reasoning and latent communication.</li><li>Explain a compatible sender-to-receiver handoff and task delegation envelope.</li><li>Compare design choices, failure modes and evaluation metrics through a deterministic lab.</li></ul></div>')+
   section('What is Neuralese?',
@@ -118,6 +123,7 @@ export function bindNeuralese() {
   const lab=document.querySelector('[data-neuralese-lab]');
   const quiz=document.querySelector('[data-neuralese-quiz]');
   if(!lab||!quiz)return;
+  bindSignalGame();
   const config={scenario:'research',mode:'text',compatible:true,fallback:true,approved:false};
   let visible=0;
   const renderLab=()=>{

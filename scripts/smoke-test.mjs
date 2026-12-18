@@ -82,3 +82,14 @@ assert(neuraleseQuestions.length===6 && neuraleseQuestions.every(q=>q.options[q.
 const moduleMarkup=neuraleseLesson();
 assert(moduleMarkup.includes('https://youtu.be/ngugiD9nClQ') && moduleMarkup.includes('data-neuralese-lab') && moduleMarkup.includes('data-neuralese-quiz') && moduleMarkup.includes('not a claim'),'lesson, video and interactive mount points');
 assert(app.includes('neuraleseLesson()') && app.includes('bindNeuralese()') && index.includes('neuralese.css'),'app and style integration');
+
+const { missions, evaluateDelivery, encode, decode, gameMarkup } = await import('../src/neuralese-game.js');
+assert(missions.length===4 && missions.every(m=>m.choices.some(c=>evaluateDelivery({...m,...c}).status==='success')),'every beginner game mission has a successful solution');
+assert(missions.every(m=>m.choices.some(c=>evaluateDelivery({...m,...c}).status!=='success')),'every mission includes meaningful failure choices');
+assert(evaluateDelivery({room:'library',care:'fragile',sentCare:''}).status==='incorrect','text omission loses fragile handling');
+assert(decode(encode('studio','fragile'),'aligned').room==='studio' && decode(encode('studio','fragile'),'mismatch').room==='library','toy decoder mapping changes meaning');
+assert(evaluateDelivery({room:'studio',care:'fragile',receiver:'mismatch',transport:'latent'}).status==='blocked','compatibility check blocks mismatched signal');
+assert(evaluateDelivery({room:'studio',care:'fragile',receiver:'mismatch',transport:'latent',verify:false}).status==='incorrect','unchecked mismatch decodes wrong destination');
+assert(evaluateDelivery({room:'studio',care:'fragile',receiver:'mismatch',transport:'latent',adapter:true}).status==='success','adapter translates toy signal');
+assert(evaluateDelivery({room:'library',care:'fragile',restricted:true,transport:'latent'}).status==='blocked' && evaluateDelivery({room:'library',care:'fragile',restricted:true,transport:'latent',approved:true}).status==='success','permission gate separate from signal');
+assert(gameMarkup().includes('data-neuralese-game') && gameMarkup().includes('data-neuralese-free') && neuraleseLesson().includes('Learn by playing'),'game and free playground included in lesson');
